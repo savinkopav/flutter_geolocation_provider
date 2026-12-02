@@ -7,32 +7,30 @@ import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 /** FlutterGeolocationProviderPlugin */
 class FlutterGeolocationProviderPlugin: FlutterPlugin, ActivityAware {
 
-  private var activityPluginBinding: ActivityPluginBinding? = null
   private var simpleGeolocationApi: SimpleGeolocationImpl? = null
-  private var flutterPluginBinding: FlutterPlugin.FlutterPluginBinding? = null
 
-  override fun onAttachedToEngine(flutterPluginBinding: FlutterPlugin.FlutterPluginBinding) {
-    this.flutterPluginBinding = flutterPluginBinding
-    simpleGeolocationApi = SimpleGeolocationImpl()
-    SimpleGeolocationApi.setUp(flutterPluginBinding.binaryMessenger, simpleGeolocationApi)
+  override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+    val api = SimpleGeolocationImpl(binding.applicationContext)
+    simpleGeolocationApi = api
+    SimpleGeolocationApi.setUp(binding.binaryMessenger, api)
   }
 
   override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
-    this.flutterPluginBinding = null
-    SimpleGeolocationApi.setUp(binding.binaryMessenger, null)
+    val api = simpleGeolocationApi
     simpleGeolocationApi = null
+    try {
+      api?.onEngineDetach()
+    } finally {
+      SimpleGeolocationApi.setUp(binding.binaryMessenger, null)
+    }
   }
 
   override fun onAttachedToActivity(binding: ActivityPluginBinding) {
-    activityPluginBinding = binding
-    flutterPluginBinding?.let {
-      simpleGeolocationApi?.onActivityAttach(it, activityPluginBinding!!)
-    }
+    simpleGeolocationApi?.onActivityAttach(binding)
   }
 
   override fun onDetachedFromActivity() {
     simpleGeolocationApi?.onActivityDetach()
-    activityPluginBinding = null
   }
 
   override fun onDetachedFromActivityForConfigChanges() {
