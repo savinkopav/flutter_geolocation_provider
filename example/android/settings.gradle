@@ -1,7 +1,7 @@
 pluginManagement {
     def flutterSdkPath = {
         def properties = new Properties()
-        file("local.properties").withInputStream { properties.load(it) }
+        file("local.properties").withReader("UTF-8") { reader -> properties.load(reader) }
         def sdkPath = properties.getProperty("flutter.sdk")
         assert sdkPath != null, "flutter.sdk not set in local.properties"
         return sdkPath
